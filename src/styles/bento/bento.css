@@ -1,0 +1,371 @@
+/* ══ BENTO ══════════════════════════════════════════════════
+   非对称九宫格 + 精致版玻璃拟态。
+   2026 年的玻璃质感不再是 2021 那种 blur(20px) 重模糊，
+   而是 8px 轻模糊 + 1px 亮边 + 噪点纹理。                     */
+
+.bento-root {
+  --bento-bg: #07080d;
+  --bento-ink: #eaf6ff;
+  --bento-dim: rgba(234, 246, 255, 0.7);
+  --bento-faint: rgba(234, 246, 255, 0.58);
+  --bento-line: rgba(255, 255, 255, 0.1);
+
+  min-height: 100dvh;
+  background: var(--bento-bg);
+  color: var(--bento-ink);
+  position: relative;
+  overflow-x: clip;
+}
+
+.bento-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(75% 55% at 8% -5%, rgba(109, 93, 252, 0.34) 0%, transparent 62%),
+    radial-gradient(60% 45% at 96% 6%, rgba(34, 211, 238, 0.24) 0%, transparent 62%),
+    radial-gradient(70% 50% at 50% 108%, rgba(109, 93, 252, 0.18) 0%, transparent 62%);
+}
+
+/* 噪点：玻璃质感的关键，纯 CSS 做不到，用一条内联 SVG 湍流 */
+.bento-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.bento-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 2rem 1.5rem 6rem;
+}
+
+/* ── 顶部栏 ─────────────────────────────────────────────── */
+.bento-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem 2.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bento-faint);
+}
+
+.bento-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bento-dim);
+  transition: color 0.3s ease;
+}
+
+.bento-back:hover {
+  color: var(--bento-ink);
+}
+
+/* ── 网格 ───────────────────────────────────────────────── */
+.bento-grid {
+  display: grid;
+  gap: 0.875rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    'me me gpa rank'
+    'me me aiedu aiedu'
+    'team monitor lab lab'
+    'speak speak freshman freshman'
+    'values values life skills';
+}
+
+@media (max-width: 1100px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'me me'
+      'gpa rank'
+      'aiedu aiedu'
+      'team monitor'
+      'lab lab'
+      'speak speak'
+      'freshman freshman'
+      'values values'
+      'life skills';
+  }
+}
+
+@media (max-width: 680px) {
+  .bento-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'me'
+      'gpa'
+      'rank'
+      'aiedu'
+      'team'
+      'monitor'
+      'lab'
+      'speak'
+      'freshman'
+      'values'
+      'life'
+      'skills';
+  }
+}
+
+/* ── 卡片本体 ───────────────────────────────────────────── */
+.bento-card {
+  position: relative;
+  min-height: 8.5rem;
+  border-radius: 20px;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+/* 巡游渐变边框。@property 让 --bento-angle 可被动画插值。 */
+@property --bento-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.bento-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--bento-angle),
+    transparent 0turn,
+    rgba(109, 93, 252, 0.95) 0.1turn,
+    rgba(34, 211, 238, 0.95) 0.22turn,
+    transparent 0.34turn
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  animation: bento-sweep 4.5s linear infinite;
+  animation-play-state: paused;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.bento-card:hover::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes bento-sweep {
+  to {
+    --bento-angle: 360deg;
+  }
+}
+
+.bento-card-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1.4rem;
+  border: 1px solid var(--bento-line);
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  overflow: hidden;
+}
+
+/* 跟随光标的高光 */
+.bento-card-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.1),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.bento-card:hover .bento-card-inner::after {
+  opacity: 1;
+}
+
+.bento-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bento-faint);
+}
+
+.bento-big {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 0%, #9fd8ff 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bento-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.bento-body {
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: var(--bento-dim);
+}
+
+.bento-note {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--bento-faint);
+}
+
+/* ── 具体卡片 ───────────────────────────────────────────── */
+.bento-avatar {
+  display: grid;
+  width: 4.25rem;
+  height: 4.25rem;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #fff;
+  background:
+    radial-gradient(120% 120% at 30% 20%, #7d6dff 0%, #22d3ee 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 14px 40px -12px rgba(109, 93, 252, 0.7);
+}
+
+.bento-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.bento-name {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.bento-name-en {
+  font-size: 0.6875rem;
+  letter-spacing: 0.28em;
+  color: var(--bento-faint);
+}
+
+.bento-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.bento-chip {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--bento-line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--bento-dim);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.bento-chip-accent {
+  border-color: rgba(109, 93, 252, 0.45);
+  color: #c6bcff;
+  background: rgba(109, 93, 252, 0.12);
+}
+
+.bento-card-me .bento-card-inner {
+  justify-content: space-between;
+}
+
+.bento-me-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bento-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--bento-dim);
+}
+
+.bento-list li {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.bento-list li::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  margin-block: 0.5rem;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #6d5dfc, #22d3ee);
+}
+
+.bento-value-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--bento-ink);
+}
+
+.bento-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.bento-skills-group > .bento-label {
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+/* 展开面板在深色玻璃上的观感 */
+.bento-card .expand-trigger {
+  color: var(--bento-dim);
+}
+
+.bento-card .expand-body {
+  color: var(--bento-dim);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-card::before {
+    animation: none;
+  }
+}

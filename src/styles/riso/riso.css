@@ -1,0 +1,723 @@
+/* ══ RISOGRAPH ══════════════════════════════════════════════
+   孔版印刷：专色、网点、套印、错位。
+   核心是 mix-blend-mode: multiply —— 两色重叠处自动长出第三色，
+   这不是画上去的，是混出来的。整页根节点加 isolation 把混合关在页面内。
+
+   对比度说明：荧光粉与绿都是中亮度色，当"文字色"用只有 2.6–2.7:1，
+   所以专色一律只当"墨面"或装饰：粉面 / 绿面压实心墨字（5.3 / 5.6:1），
+   蓝面压白字（6.8:1，用的是深一档的 --riso-blue-deep）。          */
+
+.riso-root {
+  --riso-paper: #f2e9dc;
+  --riso-paper-2: #faf4e8;
+  --riso-ink: #1b1b1b;
+  --riso-dim: rgba(27, 27, 27, 0.78);
+  --riso-pink: #ff4c6a;
+  --riso-blue: #2b6cf6;
+  --riso-green: #00a95c;
+  /* 承载白字的蓝面用深一档：原色 #2B6CF6 压白字只有 4.59:1，太贴线 */
+  --riso-blue-deep: #1c4fd0;
+  --riso-edge: 2px;
+
+  --riso-dots-pink: radial-gradient(var(--riso-pink) 2.4px, transparent 2.5px);
+  --riso-dots-blue: radial-gradient(var(--riso-blue) 2.4px, transparent 2.5px);
+  --riso-dots-green: radial-gradient(var(--riso-green) 2.4px, transparent 2.5px);
+
+  /* 纸纹：两个不同角度的极细斜纹叠成交叉纹，模拟纸张纤维 */
+  --riso-grain:
+    repeating-linear-gradient(118deg, rgba(43, 108, 246, 0.055) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(28deg, rgba(255, 76, 106, 0.05) 0 1px, transparent 1px 5px);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--riso-paper);
+  color: var(--riso-ink);
+}
+
+/* 纸张纤维压在内容之上（absolute 而非 fixed —— 纸纹要跟着纸一起滚），
+   这一层不参与交互。z-index 3 高于正文区(2)、低于顶栏(20)。 */
+.riso-root::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-image: var(--riso-grain);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* ── 顶栏 ─────────────────────────────────────────────── */
+.riso-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: var(--riso-edge) solid var(--riso-ink);
+  background: var(--riso-paper-2);
+}
+
+.riso-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: var(--riso-edge) solid var(--riso-ink);
+  background: var(--riso-paper);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transition: background-color 0.16s ease;
+}
+
+.riso-back:hover {
+  background: var(--riso-pink);
+}
+
+.riso-stamp {
+  padding: 0.2rem 0.6rem;
+  /* 两色错位叠印：粉与蓝在原位重合处压出深紫 */
+  background: var(--riso-pink);
+  box-shadow: 3px 3px 0 var(--riso-blue);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+/* ── 主视觉 ───────────────────────────────────────────── */
+.riso-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 7vw, 4.5rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+.riso-hero {
+  display: grid;
+  gap: clamp(2.25rem, 6vw, 3.5rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .riso-hero {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.riso-kicker {
+  display: inline-block;
+  margin-bottom: 1.4rem;
+  padding: 0.24rem 0.6rem;
+  background: var(--riso-green);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+/* 套印不准：同一个字印三层，墨色为主，粉与蓝各朝一边偏出去。
+   错位层是真实的 span（不是 attr() 伪元素）—— 这样能明确加 aria-hidden，
+   否则读屏会把名字念三遍。 */
+.riso-name {
+  position: relative;
+  font-size: clamp(3.25rem, 15vw, 10rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  color: var(--riso-ink);
+}
+
+.riso-plate-text {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+}
+
+.riso-plate-text-pink {
+  color: var(--riso-pink);
+  transform: translate(5px, -4px);
+}
+
+.riso-plate-text-blue {
+  color: var(--riso-blue);
+  transform: translate(-4px, 3px);
+}
+
+.riso-position {
+  display: block;
+  max-width: 34ch;
+  margin-top: 2rem;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+/* 纸卡上再压一条错位的专色边，像印刷时套歪了一道 */
+.riso-motto {
+  max-width: 44ch;
+  margin-top: 1.75rem;
+  padding: 1.1rem 1.3rem;
+  background: var(--riso-paper-2);
+  box-shadow:
+    4px 4px 0 var(--riso-pink),
+    -4px -4px 0 var(--riso-blue);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--riso-dim);
+}
+
+/* ── 三块版叠印 ───────────────────────────────────────── */
+.riso-plates {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 420px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* 每块版就是一张网点屏；两张重叠处 multiply 出第三色，网屏角度不同还会起龟纹 */
+.riso-plate {
+  position: absolute;
+  mix-blend-mode: multiply;
+}
+
+.riso-plate-pink {
+  inset: 2% 28% 32% 2%;
+  background-image: var(--riso-dots-pink);
+  background-size: 11px 11px;
+  transform: rotate(-4deg);
+}
+
+.riso-plate-blue {
+  inset: 22% 2% 10% 24%;
+  background-image: var(--riso-dots-blue);
+  background-size: 13px 13px;
+  transform: rotate(3deg);
+}
+
+.riso-plate-green {
+  inset: 50% 26% 2% 0;
+  background-image: var(--riso-dots-green);
+  background-size: 9px 9px;
+  transform: rotate(-2deg);
+}
+
+/* 一块实心版压在网点上，重叠处直接变深 */
+.riso-plate-solid {
+  inset: 34% 30% 40% 30%;
+  background: var(--riso-pink);
+  transform: rotate(6deg);
+}
+
+.riso-plate-ring {
+  inset: 62% 4% 6% 52%;
+  border: 10px solid var(--riso-blue);
+  border-radius: 50%;
+  transform: rotate(-3deg);
+}
+
+/* ── 数据卡 ───────────────────────────────────────────── */
+.riso-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 1.5rem;
+  margin-top: clamp(3rem, 8vw, 5rem);
+}
+
+.riso-metric {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: hidden;
+  padding: 1.25rem;
+  border: var(--riso-edge) solid var(--riso-ink);
+  background: var(--riso-paper-2);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.riso-metric:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 var(--riso-ink);
+}
+
+/* 粉面 / 绿面：实心墨字（5.3 / 5.6:1）。半透明灰在这两块上只有 4.0:1 */
+.riso-metric:nth-child(1) {
+  background: var(--riso-pink);
+}
+
+.riso-metric:nth-child(3) {
+  background: var(--riso-green);
+}
+
+.riso-metric:nth-child(1) .riso-metric-en,
+.riso-metric:nth-child(3) .riso-metric-en,
+.riso-metric:nth-child(1) .riso-metric-label,
+.riso-metric:nth-child(3) .riso-metric-label {
+  color: var(--riso-ink);
+}
+
+/* 纸面上的两张压一块网点做角 */
+.riso-metric:nth-child(2)::after,
+.riso-metric:nth-child(4)::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  bottom: -12px;
+  width: 78px;
+  height: 78px;
+  background-image: var(--riso-dots-blue);
+  background-size: 10px 10px;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.riso-metric:nth-child(4)::after {
+  background-image: var(--riso-dots-green);
+  background-size: 12px 12px;
+}
+
+.riso-metric-value {
+  font-size: clamp(1.85rem, 4.5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.riso-metric-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.riso-metric-en {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--riso-dim);
+}
+
+/* ── 区块标题 ─────────────────────────────────────────── */
+.riso-block {
+  margin-top: clamp(3.5rem, 9vw, 6rem);
+}
+
+/* 标题下的分隔线也是套印歪的：墨线 + 粉线 + 蓝线，各偏一点 */
+.riso-h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: fit-content;
+  margin-bottom: 2.25rem;
+  padding-bottom: 0.7rem;
+  box-shadow:
+    0 3px 0 var(--riso-ink),
+    2px 6px 0 var(--riso-pink),
+    -3px 9px 0 var(--riso-blue);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.riso-h2-en {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: var(--riso-dim);
+}
+
+/* ── 经历 ─────────────────────────────────────────────── */
+.riso-cards {
+  display: grid;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .riso-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.riso-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  border: var(--riso-edge) solid var(--riso-ink);
+  background: var(--riso-paper-2);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.riso-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 var(--riso-ink);
+}
+
+/* 每张卡顶上一道专色墨条，宽度逐张变化 —— 像上墨量不均 */
+.riso-card::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  height: 6px;
+  background: var(--tone, var(--riso-pink));
+  transition: width 0.3s ease;
+  width: var(--bar, 42%);
+}
+
+.riso-card:hover::before {
+  width: calc(100% + 4px);
+}
+
+.riso-tone-pink {
+  --tone: var(--riso-pink);
+}
+
+.riso-tone-blue {
+  --tone: var(--riso-blue);
+}
+
+.riso-tone-green {
+  --tone: var(--riso-green);
+}
+
+.riso-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.riso-card-cat {
+  padding: 0.2rem 0.55rem;
+  background: var(--tone, var(--riso-pink));
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.riso-card-period {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--riso-dim);
+}
+
+.riso-card-role {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.riso-card-org {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--riso-dim);
+}
+
+.riso-card-summary {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--riso-dim);
+}
+
+.riso-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riso-tags li {
+  padding: 0.2rem 0.55rem;
+  border: var(--riso-edge) solid rgba(27, 27, 27, 0.4);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.riso-duties {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riso-duties li {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--riso-dim);
+}
+
+.riso-duties li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone, var(--riso-pink));
+}
+
+/* ── 章节 ─────────────────────────────────────────────── */
+.riso-chapters {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 840px) {
+  .riso-chapters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.riso-chapter {
+  position: relative;
+  padding: 1.4rem 1.5rem;
+  border: var(--riso-edge) solid var(--riso-ink);
+  background: var(--riso-paper-2);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.riso-chapter:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 var(--riso-ink);
+}
+
+.riso-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+/* 序号也做双层套印：粉一层偏出去，与墨色本体错开 */
+.riso-chapter-index {
+  position: relative;
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--riso-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.riso-chapter-index .riso-plate-text {
+  color: var(--tone, var(--riso-pink));
+  transform: translate(3px, -2px);
+}
+
+.riso-chapter-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.riso-chapter-en {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--riso-dim);
+}
+
+.riso-chapter-period {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--riso-dim);
+}
+
+.riso-chapter-lead {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--riso-dim);
+}
+
+.riso-para {
+  margin-bottom: 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: var(--riso-dim);
+}
+
+.riso-para:last-child {
+  margin-bottom: 0;
+}
+
+/* ── 荣誉 / 能力 ──────────────────────────────────────── */
+.riso-split {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 880px) {
+  .riso-split {
+    grid-template-columns: 1fr 1.1fr;
+  }
+}
+
+.riso-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem;
+  border: var(--riso-edge) solid var(--riso-ink);
+}
+
+/* 绿面压墨字：5.6:1 */
+.riso-panel-green {
+  background: var(--riso-green);
+}
+
+.riso-panel-paper {
+  background: var(--riso-paper-2);
+}
+
+.riso-panel-paper::after {
+  content: '';
+  position: absolute;
+  right: -24px;
+  top: -24px;
+  width: 130px;
+  height: 130px;
+  background-image: var(--riso-dots-pink);
+  background-size: 11px 11px;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.riso-panel-title {
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.6rem;
+  border-bottom: var(--riso-edge) solid var(--riso-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.riso-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riso-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.riso-list-level {
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  border: var(--riso-edge) solid var(--riso-ink);
+  background: var(--riso-paper-2);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.riso-skill + .riso-skill {
+  margin-top: 1.1rem;
+}
+
+.riso-skill-title {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+/* ── 页脚 ─────────────────────────────────────────────── */
+.riso-footer {
+  margin-top: clamp(3rem, 8vw, 5rem);
+  padding-top: 1.5rem;
+  box-shadow:
+    0 -2px 0 var(--riso-ink),
+    2px -5px 0 var(--riso-pink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--riso-dim);
+}
+
+.riso-footer-en {
+  margin-top: 0.35rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+/* ── 展开面板 ─────────────────────────────────────────── */
+.riso-root .expand-trigger {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.7rem;
+  border: var(--riso-edge) solid var(--riso-ink);
+  background: var(--riso-paper-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 1;
+  transition:
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.riso-root .expand-trigger:hover {
+  background: var(--riso-pink);
+  box-shadow: 3px 3px 0 var(--riso-blue);
+}
+
+@media (max-width: 640px) {
+  .riso-name::before {
+    transform: translate(3px, -2px);
+  }
+
+  .riso-name::after {
+    transform: translate(-2px, 2px);
+  }
+
+  .riso-plates {
+    max-width: 300px;
+  }
+
+  .riso-metric:hover,
+  .riso-card:hover,
+  .riso-chapter:hover {
+    transform: none;
+  }
+
+  .riso-card::before {
+    width: 60%;
+  }
+}

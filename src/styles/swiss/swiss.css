@@ -1,0 +1,363 @@
+/* ══ SWISS ══════════════════════════════════════════════════
+   国际主义排版。零特效，全靠网格、字阶与留白。
+   配色只有三种：纸白、墨黑、一个强调红。                     */
+
+.swiss-root {
+  --swiss-paper: #f4f2ee;
+  --swiss-ink: #0a0a0b;
+  --swiss-ash: #6a6a70;
+  --swiss-line: rgba(10, 10, 11, 0.16);
+  --swiss-red: #e63946;
+
+  --swiss-gutter: clamp(1.25rem, 4.5vw, 4.5rem);
+  --swiss-gap: clamp(0.75rem, 1.3vw, 1.25rem);
+  --swiss-max: 1560px;
+
+  min-height: 100dvh;
+  background: var(--swiss-paper);
+  color: var(--swiss-ink);
+  /* 中英混排：让数字与拉丁字母用比例更精确的字形 */
+  font-feature-settings: 'tnum' 1, 'kern' 1;
+  font-kerning: normal;
+}
+
+.swiss-container {
+  max-width: var(--swiss-max);
+  margin-inline: auto;
+  padding-inline: var(--swiss-gutter);
+}
+
+/* ── 网格叠层 ───────────────────────────────────────────── */
+.swiss-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  max-width: var(--swiss-max);
+  margin-inline: auto;
+  padding-inline: var(--swiss-gutter);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.swiss-overlay[data-visible='true'] {
+  opacity: 1;
+}
+
+.swiss-overlay-track {
+  display: grid;
+  height: 100%;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--swiss-gap);
+}
+
+.swiss-overlay-track > span {
+  background: rgba(230, 57, 70, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(230, 57, 70, 0.16);
+}
+
+/* ── 顶部栏 ─────────────────────────────────────────────── */
+.swiss-bar {
+  position: sticky;
+  top: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--swiss-line);
+  background: color-mix(in srgb, var(--swiss-paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.swiss-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--swiss-ink);
+  transition: color 0.2s ease;
+}
+
+.swiss-back:hover {
+  color: var(--swiss-red);
+}
+
+.swiss-bar-hint {
+  color: var(--swiss-ash);
+}
+
+.swiss-bar-hint kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-inline: 0.15em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--swiss-line);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  text-align: center;
+  color: var(--swiss-ink);
+}
+
+/* ── 首屏 ───────────────────────────────────────────────── */
+.swiss-hero {
+  padding-block: clamp(3rem, 9vw, 8rem) clamp(3rem, 7vw, 6rem);
+}
+
+.swiss-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--swiss-line);
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--swiss-ash);
+}
+
+.swiss-hero-name {
+  margin-block: clamp(1.5rem, 3vw, 2.5rem) 0;
+  font-size: clamp(3.75rem, 15vw, 14rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+.swiss-hero-quote {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--swiss-gap);
+  margin-top: clamp(2rem, 5vw, 4rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--swiss-ink);
+}
+
+.swiss-hero-quote > p {
+  grid-column: 1 / span 7;
+  font-size: clamp(1.125rem, 2.1vw, 1.75rem);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  /* 中英混排的悬挂标点；支持的浏览器会让引号悬出栏外 */
+  hanging-punctuation: first last;
+  text-wrap: pretty;
+}
+
+.swiss-hero-facts {
+  grid-column: 9 / span 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  font-size: 0.8125rem;
+}
+
+.swiss-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--swiss-line);
+}
+
+.swiss-fact-value {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.swiss-fact-label {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--swiss-ash);
+  font-size: 0.6875rem;
+}
+
+/* ── 大章 ───────────────────────────────────────────────── */
+.swiss-group {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  border-top: 2px solid var(--swiss-ink);
+}
+
+.swiss-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.swiss-group-index {
+  font-size: clamp(2.75rem, 8vw, 7rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: rgba(10, 10, 11, 0.14);
+  font-variant-numeric: tabular-nums;
+}
+
+.swiss-group-title {
+  font-size: clamp(1.75rem, 4.5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.swiss-group-en {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--swiss-ash);
+}
+
+/* ── 章节 ───────────────────────────────────────────────── */
+.swiss-chapter {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--swiss-gap);
+  padding-block: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+.swiss-chapter + .swiss-chapter {
+  border-top: 1px solid var(--swiss-line);
+}
+
+.swiss-chapter-meta {
+  grid-column: 1 / span 3;
+}
+
+.swiss-chapter-index {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--swiss-red);
+}
+
+.swiss-chapter-title {
+  font-size: clamp(1.125rem, 1.9vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.swiss-chapter-en {
+  margin-top: 0.5rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--swiss-ash);
+}
+
+.swiss-chapter-period {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--swiss-ash);
+}
+
+.swiss-chapter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.85rem;
+  list-style: none;
+  padding: 0;
+}
+
+.swiss-chapter-tags li {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--swiss-line);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  color: var(--swiss-ash);
+}
+
+.swiss-chapter-body {
+  grid-column: 5 / span 8;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.swiss-lead {
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--swiss-ink);
+  hanging-punctuation: first last;
+  text-wrap: pretty;
+}
+
+.swiss-para {
+  font-size: clamp(0.9375rem, 1.05vw, 1.0625rem);
+  line-height: 1.95;
+  color: #26262b;
+  /* 中文段落首行缩进两格，配合悬挂标点 */
+  text-indent: 2em;
+  hanging-punctuation: first last;
+  text-wrap: pretty;
+}
+
+/* ── 页脚 ───────────────────────────────────────────────── */
+.swiss-footer {
+  padding-block: clamp(3rem, 6vw, 5rem);
+  border-top: 2px solid var(--swiss-ink);
+  font-size: 0.8125rem;
+  color: var(--swiss-ash);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--swiss-gap);
+}
+
+.swiss-footer > * {
+  grid-column: 1 / span 7;
+}
+
+/* ── 响应式 ─────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .swiss-hero-quote > p {
+    grid-column: 1 / span 12;
+  }
+
+  .swiss-hero-facts {
+    grid-column: 1 / span 12;
+    margin-top: 1rem;
+  }
+
+  .swiss-chapter-meta {
+    grid-column: 1 / span 12;
+  }
+
+  .swiss-chapter-body {
+    grid-column: 1 / span 12;
+    margin-top: 0.5rem;
+  }
+
+  .swiss-footer > * {
+    grid-column: 1 / span 12;
+  }
+}
+
+@media (max-width: 680px) {
+  .swiss-group-en,
+  .swiss-bar-hint {
+    display: none;
+  }
+
+  .swiss-overlay {
+    display: none;
+  }
+
+  .swiss-para {
+    text-indent: 0;
+  }
+}

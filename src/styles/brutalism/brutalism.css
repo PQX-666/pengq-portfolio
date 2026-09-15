@@ -1,0 +1,532 @@
+/* ══ NEO-BRUTALISM ══════════════════════════════════════════
+   浅纸底 + 高饱和撞色 + 粗黑描边 + 零模糊硬阴影。
+   全场没有一处渐变或模糊 —— 硬阴影代替层次，撞色代替氛围。   */
+
+.brutal-root {
+  --brutal-paper: #faf7f0;
+  --brutal-ink: #0a0a0a;
+  --brutal-yellow: #ffe600;
+  --brutal-pink: #ff3d7f;
+  --brutal-dim: rgba(10, 10, 10, 0.74);
+  --brutal-edge: 3px;
+  --brutal-pop: 6px 6px 0 var(--brutal-ink);
+  --brutal-pop-lift: 10px 10px 0 var(--brutal-ink);
+  --brutal-pop-soft: 4px 4px 0 var(--brutal-ink);
+
+  min-height: 100dvh;
+  background: var(--brutal-paper);
+  color: var(--brutal-ink);
+}
+
+/* ── 顶栏 ─────────────────────────────────────────────── */
+.brutal-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: var(--brutal-edge) solid var(--brutal-ink);
+  background: var(--brutal-yellow);
+}
+
+.brutal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 2px solid var(--brutal-ink);
+  background: var(--brutal-paper);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--brutal-ink);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.brutal-back:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--brutal-ink);
+}
+
+.brutal-stamp {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+/* ── 主视觉 ───────────────────────────────────────────── */
+.brutal-shell {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+.brutal-kicker {
+  margin-bottom: 1rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+}
+
+.brutal-name {
+  font-size: clamp(3.75rem, 17vw, 13rem);
+  font-weight: 900;
+  line-height: 0.84;
+  letter-spacing: -0.05em;
+}
+
+.brutal-hero-body {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+@media (min-width: 860px) {
+  .brutal-hero-body {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+}
+
+.brutal-position {
+  display: block;
+  font-size: clamp(1.125rem, 2.6vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.brutal-motto {
+  padding-left: 1rem;
+  border-left: var(--brutal-edge) solid var(--brutal-pink);
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--brutal-dim);
+}
+
+.brutal-goal {
+  max-width: 62ch;
+  margin-top: clamp(1.5rem, 4vw, 2.25rem);
+  padding: 1.25rem 1.5rem;
+  border: var(--brutal-edge) solid var(--brutal-ink);
+  background: var(--brutal-yellow);
+  box-shadow: var(--brutal-pop);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+/* ── 数据块 ───────────────────────────────────────────── */
+.brutal-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.25rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.brutal-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  border: var(--brutal-edge) solid var(--brutal-ink);
+  background: var(--brutal-paper);
+  box-shadow: var(--brutal-pop);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.brutal-metric:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: var(--brutal-pop-lift);
+}
+
+/* 交替色块，避免四张卡一片白 */
+.brutal-metric:nth-child(2) {
+  background: var(--brutal-yellow);
+}
+
+.brutal-metric:nth-child(3) {
+  background: var(--brutal-pink);
+}
+
+.brutal-metric-value {
+  font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.brutal-metric-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.brutal-metric-label-en {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--brutal-dim);
+}
+
+/* 彩色卡上的小字改用实心墨色：半透明灰压在品红上只有 4.3:1 */
+.brutal-metric:nth-child(2) .brutal-metric-label-en,
+.brutal-metric:nth-child(3) .brutal-metric-label-en {
+  color: var(--brutal-ink);
+}
+
+/* ── 区块标题 ─────────────────────────────────────────── */
+.brutal-block {
+  margin-top: clamp(3.5rem, 9vw, 6rem);
+}
+
+.brutal-h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: var(--brutal-edge) solid var(--brutal-ink);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.brutal-h2-en {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: var(--brutal-dim);
+}
+
+/* ── 经历卡 ───────────────────────────────────────────── */
+.brutal-cards {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .brutal-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.brutal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  border: var(--brutal-edge) solid var(--brutal-ink);
+  background: #fff;
+  box-shadow: var(--brutal-pop);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.brutal-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: var(--brutal-pop-lift);
+}
+
+.brutal-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.brutal-card-cat {
+  padding: 0.2rem 0.55rem;
+  border: 2px solid var(--brutal-ink);
+  background: var(--brutal-yellow);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.brutal-card-period {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--brutal-dim);
+}
+
+.brutal-card-role {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.brutal-card-org {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--brutal-dim);
+}
+
+.brutal-card-summary {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--brutal-dim);
+}
+
+.brutal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brutal-tags li {
+  padding: 0.2rem 0.55rem;
+  border: 2px solid var(--brutal-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.brutal-duties {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brutal-duties li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--brutal-dim);
+}
+
+.brutal-duties li::before {
+  content: '';
+  position: absolute;
+  top: 0.6em;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--brutal-pink);
+}
+
+/* ── 章节 ─────────────────────────────────────────────── */
+.brutal-chapters {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brutal-chapter {
+  padding: 1.35rem 1.5rem;
+  border: var(--brutal-edge) solid var(--brutal-ink);
+  background: #fff;
+  box-shadow: var(--brutal-pop-soft);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.brutal-chapter:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: var(--brutal-pop);
+}
+
+.brutal-chapter-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+}
+
+.brutal-chapter-index {
+  flex-shrink: 0;
+  padding: 0.15rem 0.45rem;
+  border: 2px solid var(--brutal-ink);
+  background: var(--brutal-ink);
+  color: var(--brutal-paper);
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.brutal-chapter-title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.brutal-chapter-en {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--brutal-dim);
+}
+
+.brutal-chapter-lead {
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--brutal-dim);
+}
+
+.brutal-para {
+  margin-bottom: 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: var(--brutal-dim);
+}
+
+.brutal-para:last-child {
+  margin-bottom: 0;
+}
+
+/* ── 荣誉 / 能力 ──────────────────────────────────────── */
+.brutal-split {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .brutal-split {
+    grid-template-columns: 1fr 1.1fr;
+  }
+}
+
+.brutal-panel {
+  padding: 1.5rem;
+  border: var(--brutal-edge) solid var(--brutal-ink);
+  box-shadow: var(--brutal-pop);
+}
+
+.brutal-panel-yellow {
+  background: var(--brutal-yellow);
+}
+
+.brutal-panel-pink {
+  background: var(--brutal-pink);
+}
+
+.brutal-panel-title {
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--brutal-ink);
+  font-size: 1.125rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.brutal-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brutal-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.brutal-list-level {
+  flex-shrink: 0;
+  padding: 0.1rem 0.4rem;
+  border: 2px solid var(--brutal-ink);
+  background: var(--brutal-paper);
+  font-size: 0.6875rem;
+  font-weight: 800;
+}
+
+.brutal-skill + .brutal-skill {
+  margin-top: 1rem;
+}
+
+.brutal-skill-title {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+/* 粉底上的标签改用纸底，保证黑字对比度 */
+.brutal-panel-pink .brutal-tags li {
+  background: var(--brutal-paper);
+}
+
+/* ── 页脚 ─────────────────────────────────────────────── */
+.brutal-footer {
+  margin-top: clamp(3rem, 8vw, 5rem);
+  padding-top: 1.5rem;
+  border-top: var(--brutal-edge) solid var(--brutal-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brutal-dim);
+}
+
+.brutal-footer-en {
+  margin-top: 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+/* ── 展开面板：改成方形硬边，与整体语言一致 ──────────── */
+.brutal-root .expand-trigger {
+  align-self: flex-start;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--brutal-ink);
+  background: var(--brutal-paper);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 3px 3px 0 var(--brutal-ink);
+  opacity: 1;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.brutal-root .expand-trigger:hover {
+  background: var(--brutal-yellow);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--brutal-ink);
+}
+
+@media (max-width: 640px) {
+  .brutal-name {
+    letter-spacing: -0.035em;
+  }
+
+  .brutal-metric,
+  .brutal-card,
+  .brutal-chapter {
+    box-shadow: var(--brutal-pop-soft);
+  }
+
+  .brutal-card:hover,
+  .brutal-chapter:hover,
+  .brutal-metric:hover {
+    transform: none;
+  }
+}

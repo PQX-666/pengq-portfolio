@@ -1,0 +1,587 @@
+/* ══ BAUHAUS ════════════════════════════════════════════════
+   三原色 + 基本几何。几何不是装饰，它就是版面本身。
+   圆靠 border-radius，三角靠 clip-path，半圆靠单角圆化。      */
+
+.bauhaus-root {
+  --bh-paper: #f5f1e8;
+  --bh-ink: #111111;
+  --bh-dim: rgba(17, 17, 17, 0.72);
+  --bh-red: #e63946;
+  --bh-yellow: #f4c430;
+  --bh-blue: #1d4ed8;
+  --bh-edge: 2px;
+
+  min-height: 100dvh;
+  background: var(--bh-paper);
+  color: var(--bh-ink);
+}
+
+/* 三原色调色板：同一条规则被形状、序号、色块复用。
+   --tone 是"墨面"，--tone-ink 是压在这个墨面上的文字色 ——
+   黄面/红面压纸白只有 1.5 / 3.7:1，只有黄面上的墨字、蓝面上的纸白才够 4.5:1。 */
+.bh-tone-red {
+  --tone: var(--bh-red);
+  --tone-ink: var(--bh-ink);
+}
+
+.bh-tone-yellow {
+  --tone: var(--bh-yellow);
+  --tone-ink: var(--bh-ink);
+}
+
+.bh-tone-blue {
+  --tone: var(--bh-blue);
+  --tone-ink: var(--bh-paper);
+}
+
+/* ── 顶栏 ─────────────────────────────────────────────── */
+.bauhaus-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: var(--bh-edge) solid var(--bh-ink);
+  background: var(--bh-paper);
+}
+
+.bauhaus-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border: var(--bh-edge) solid var(--bh-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 0.16s ease;
+}
+
+.bauhaus-back:hover {
+  background: var(--bh-yellow);
+}
+
+.bauhaus-stamp {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+/* ── 主视觉 ───────────────────────────────────────────── */
+.bauhaus-shell {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+.bauhaus-hero {
+  display: grid;
+  gap: clamp(2rem, 6vw, 3.5rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .bauhaus-hero {
+    /* 非对称：文字略窄，构成占更大比重 */
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+
+.bauhaus-kicker {
+  margin-bottom: 1.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+}
+
+.bauhaus-name {
+  font-size: clamp(3.25rem, 14vw, 10.5rem);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+
+.bauhaus-position {
+  display: block;
+  max-width: 34ch;
+  margin-top: 1.75rem;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.bauhaus-motto {
+  max-width: 40ch;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: var(--bh-edge) solid var(--bh-ink);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--bh-dim);
+}
+
+/* ── 几何构成 ─────────────────────────────────────────── */
+.bauhaus-composition {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 460px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.bh-circle,
+.bh-semicircle,
+.bh-triangle,
+.bh-bar,
+.bh-square,
+.bh-shape-circle,
+.bh-shape-semicircle,
+.bh-shape-square,
+.bh-shape-triangle {
+  display: block;
+}
+
+.bh-circle {
+  position: absolute;
+  top: 0;
+  right: 8%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--bh-red);
+}
+
+.bh-bar {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  width: 40%;
+  height: 7%;
+  background: var(--bh-ink);
+}
+
+.bh-semicircle {
+  position: absolute;
+  bottom: 0;
+  left: 4%;
+  width: 54%;
+  height: 30%;
+  /* 半圆：只圆化上面两角 */
+  border-radius: 999px 999px 0 0;
+  background: var(--bh-blue);
+}
+
+.bh-triangle {
+  position: absolute;
+  right: 14%;
+  bottom: 6%;
+  width: 36%;
+  aspect-ratio: 1;
+  background: var(--bh-yellow);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.bh-square {
+  position: absolute;
+  top: 34%;
+  left: 22%;
+  width: 22%;
+  aspect-ratio: 1;
+  background: var(--bh-ink);
+}
+
+/* ── 数据卡 ───────────────────────────────────────────── */
+.bauhaus-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.5rem;
+  margin-top: clamp(3rem, 8vw, 5rem);
+}
+
+.bauhaus-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 1.25rem;
+  border-top: var(--bh-edge) solid var(--bh-ink);
+}
+
+.bauhaus-metric-value {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bauhaus-metric-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bauhaus-metric-en {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--bh-dim);
+}
+
+/* 四种基本形 —— clip-path 与 border-radius 的直接演示 */
+.bauhaus-shape {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 0.85rem;
+  background: var(--tone, var(--bh-ink));
+}
+
+.bh-shape-circle {
+  border-radius: 50%;
+}
+
+.bh-shape-semicircle {
+  border-radius: 999px 999px 0 0;
+  height: 18px;
+}
+
+.bh-shape-square {
+  border-radius: 0;
+}
+
+.bh-shape-triangle {
+  background: var(--tone, var(--bh-ink));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* ── 区块 ─────────────────────────────────────────────── */
+.bauhaus-block {
+  margin-top: clamp(3.5rem, 9vw, 6rem);
+}
+
+.bauhaus-h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--bh-edge) solid var(--bh-ink);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.bauhaus-h2-en {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: var(--bh-dim);
+}
+
+/* 分组左侧的色条用三原色轮转 */
+.bauhaus-group {
+  padding-left: clamp(0.75rem, 2vw, 1.25rem);
+  border-left: 6px solid var(--tone, var(--bh-ink));
+}
+
+/* ── 经历行 ───────────────────────────────────────────── */
+.bauhaus-rows,
+.bauhaus-chapters {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bauhaus-row {
+  display: grid;
+  gap: 1rem;
+  padding: 1.75rem 0;
+  border-bottom: var(--bh-edge) solid rgba(17, 17, 17, 0.18);
+}
+
+@media (min-width: 760px) {
+  .bauhaus-row {
+    grid-template-columns: 4.5rem 1fr;
+    gap: 2rem;
+  }
+}
+
+/* 序号是一块色块 —— 三原色当"字色"只有黄会栽（纸上 1.5:1），当"墨面"才成立 */
+.bauhaus-row-index {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.1rem 0.45rem;
+  background: var(--tone, var(--bh-ink));
+  color: var(--tone-ink, var(--bh-paper));
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bauhaus-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.bauhaus-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bauhaus-row-cat {
+  padding: 0.15rem 0.55rem;
+  background: var(--tone, var(--bh-ink));
+  color: var(--tone-ink, var(--bh-paper));
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.bauhaus-row-period {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bh-dim);
+}
+
+.bauhaus-row-role {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.bauhaus-row-org {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--bh-dim);
+}
+
+.bauhaus-row-summary {
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--bh-dim);
+}
+
+.bauhaus-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bauhaus-tags li {
+  padding: 0.18rem 0.5rem;
+  border: var(--bh-edge) solid rgba(17, 17, 17, 0.35);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.bauhaus-duties {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bauhaus-duties li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: var(--bh-dim);
+}
+
+.bauhaus-duties li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone, var(--bh-ink));
+}
+
+/* ── 章节 ─────────────────────────────────────────────── */
+.bauhaus-chapter {
+  padding: 1.5rem 0;
+  border-bottom: var(--bh-edge) solid rgba(17, 17, 17, 0.18);
+}
+
+.bauhaus-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.bauhaus-chapter-index {
+  padding: 0.1rem 0.4rem;
+  background: var(--tone, var(--bh-ink));
+  color: var(--tone-ink, var(--bh-paper));
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bauhaus-chapter-titles {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.bauhaus-chapter-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.bauhaus-chapter-en {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--bh-dim);
+}
+
+.bauhaus-chapter-period {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bh-dim);
+}
+
+.bauhaus-chapter-lead {
+  max-width: 66ch;
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  line-height: 1.85;
+  color: var(--bh-dim);
+}
+
+.bauhaus-para {
+  max-width: 66ch;
+  margin-bottom: 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: var(--bh-dim);
+}
+
+.bauhaus-para:last-child {
+  margin-bottom: 0;
+}
+
+/* ── 荣誉 / 能力 ──────────────────────────────────────── */
+.bauhaus-split {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 860px) {
+  .bauhaus-split {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 3rem;
+  }
+}
+
+.bauhaus-panel {
+  padding-top: 1.25rem;
+  border-top: 6px solid var(--tone, var(--bh-ink));
+}
+
+.bauhaus-panel-title {
+  margin-bottom: 1rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.bauhaus-plain {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bauhaus-plain li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.bauhaus-plain-level {
+  padding: 0.1rem 0.4rem;
+  border: var(--bh-edge) solid var(--bh-ink);
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.bauhaus-skill + .bauhaus-skill {
+  margin-top: 1rem;
+}
+
+.bauhaus-skill-title {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+/* ── 页脚 ─────────────────────────────────────────────── */
+.bauhaus-footer {
+  margin-top: clamp(3rem, 8vw, 5rem);
+  padding-top: 1.5rem;
+  border-top: var(--bh-edge) solid var(--bh-ink);
+  font-size: 0.875rem;
+  color: var(--bh-dim);
+}
+
+.bauhaus-footer-en {
+  margin-top: 0.35rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+/* ── 展开面板：改成几何感的方角按钮 ──────────────────── */
+.bauhaus-root .expand-trigger {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border: var(--bh-edge) solid var(--bh-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 1;
+  transition: background-color 0.16s ease;
+}
+
+.bauhaus-root .expand-trigger:hover {
+  background: var(--tone, var(--bh-yellow));
+}
+
+@media (max-width: 640px) {
+  .bauhaus-composition {
+    max-width: 320px;
+  }
+
+  .bauhaus-group {
+    padding-left: 0.75rem;
+    border-left-width: 4px;
+  }
+}

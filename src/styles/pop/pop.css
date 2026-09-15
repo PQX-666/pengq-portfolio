@@ -1,0 +1,693 @@
+/* ══ POP COMIC ══════════════════════════════════════════════
+   漫画分镜：粗描边、半调网点、拟声词、对话气泡。
+   半调网点用 radial-gradient 平铺实现（印刷网点的 CSS 等价物），
+   拟声词用 -webkit-text-stroke 描边 + paint-order 让填充压在描边之上。 */
+
+.pop-root {
+  --pop-paper: #fffaf0;
+  --pop-ink: #111111;
+  --pop-yellow: #ffd400;
+  --pop-red: #ff4b3e;
+  --pop-blue: #2e6bff;
+  /* 承载白字的蓝标用深一档：原色压白字正好 4.50:1，贴在门槛上没有余量 */
+  --pop-blue-deep: #1f56e0;
+  --pop-dim: rgba(17, 17, 17, 0.76);
+  --pop-edge: 3px;
+  --pop-pop: 6px 6px 0 var(--pop-ink);
+  --pop-pop-lift: 9px 9px 0 var(--pop-ink);
+  --pop-pop-soft: 4px 4px 0 var(--pop-ink);
+  /* 半调网点：8px 网格上的实心点，就是印刷网屏的 CSS 写法 */
+  --pop-halftone: radial-gradient(var(--pop-ink) 1.3px, transparent 1.4px);
+
+  min-height: 100dvh;
+  background: var(--pop-paper);
+  color: var(--pop-ink);
+}
+
+/* ── 顶栏 ─────────────────────────────────────────────── */
+.pop-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
+  border-bottom: var(--pop-edge) solid var(--pop-ink);
+  background: var(--pop-yellow);
+}
+
+.pop-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid var(--pop-ink);
+  background: var(--pop-paper);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--pop-ink);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.pop-back:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--pop-ink);
+}
+
+.pop-stamp {
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--pop-ink);
+  background: var(--pop-red);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+/* ── 主视觉 ───────────────────────────────────────────── */
+.pop-shell {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 7vw, 4.5rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+.pop-hero {
+  position: relative;
+  display: grid;
+  gap: clamp(2rem, 6vw, 3rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .pop-hero {
+    grid-template-columns: 1.25fr 0.75fr;
+  }
+}
+
+.pop-kicker {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  padding: 0.28rem 0.7rem;
+  border: 2px solid var(--pop-ink);
+  background: var(--pop-red);
+  box-shadow: 4px 4px 0 var(--pop-ink);
+  font-size: 0.6875rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  transform: rotate(-1deg);
+}
+
+.pop-name {
+  font-size: clamp(3.5rem, 16vw, 11rem);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  text-shadow:
+    3px 3px 0 var(--pop-paper),
+    6px 6px 0 var(--pop-red);
+}
+
+.pop-position {
+  display: block;
+  max-width: 34ch;
+  margin-top: 1.9rem;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+/* ── 对话气泡 ─────────────────────────────────────────── */
+.pop-bubble {
+  position: relative;
+  max-width: 44ch;
+  margin-top: 2rem;
+  padding: 1.1rem 1.3rem;
+  border: var(--pop-edge) solid var(--pop-ink);
+  border-radius: 20px;
+  background: var(--pop-yellow);
+  box-shadow: var(--pop-pop);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--pop-dim);
+}
+
+/* 尾巴：一个只留两条边的方块旋转 45°，尾尖朝下；
+   方块的上半截是继承来的气泡底色，正好把气泡下边框"开口" */
+.pop-bubble::after {
+  content: '';
+  position: absolute;
+  left: 2.4rem;
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  border-right: var(--pop-edge) solid var(--pop-ink);
+  border-bottom: var(--pop-edge) solid var(--pop-ink);
+  transform: rotate(45deg);
+}
+
+/* ── 爆炸星形 ─────────────────────────────────────────── */
+.pop-hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* 网点圆盘：半调网点裁进一个圆里，当爆炸星形的底 */
+.pop-hero-halftone {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background-image: var(--pop-halftone);
+  background-size: 9px 9px;
+  opacity: 0.4;
+}
+
+.pop-burst {
+  position: relative;
+  display: block;
+  width: min(100%, 250px);
+  filter: drop-shadow(4px 4px 0 var(--pop-ink));
+}
+
+/* SVG 文本：paint-order 让填充压在描边之上，字腔才不会被吃掉 */
+.pop-burst-word {
+  font-size: 24px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  fill: var(--pop-red);
+  stroke: var(--pop-ink);
+  stroke-width: 3;
+  paint-order: stroke fill;
+}
+
+/* ── 分镜格 ───────────────────────────────────────────── */
+.pop-metrics {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(3rem, 8vw, 5rem);
+}
+
+/* 不等分分镜：4 格按 4 / 3 / 3 / 2 分配 12 栏，而不是四等分 */
+@media (min-width: 900px) {
+  .pop-metrics {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .pop-span-wide {
+    grid-column: span 4;
+  }
+
+  .pop-span-mid {
+    grid-column: span 3;
+  }
+
+  .pop-span-narrow {
+    grid-column: span 2;
+  }
+}
+
+.pop-metric {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: hidden;
+  padding: 1.25rem;
+  border: var(--pop-edge) solid var(--pop-ink);
+  box-shadow: var(--pop-pop);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.pop-metric:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: var(--pop-pop-lift);
+}
+
+/* 彩底上的文字一律实心墨色：亮红底上的半透明灰字只有 4.2:1 */
+.pop-metric:nth-child(1) {
+  background: var(--pop-yellow);
+}
+
+.pop-metric:nth-child(2) {
+  background: #fff;
+}
+
+.pop-metric:nth-child(3) {
+  background: var(--pop-red);
+}
+
+.pop-metric:nth-child(4) {
+  background: var(--pop-yellow);
+}
+
+/* 白格与红格角落压一块半调网点，像分镜里的阴影排线 */
+.pop-metric:nth-child(2)::after,
+.pop-metric:nth-child(3)::after {
+  content: '';
+  position: absolute;
+  right: -12px;
+  bottom: -14px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background-image: var(--pop-halftone);
+  background-size: 8px 8px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.pop-metric-value {
+  font-size: clamp(1.85rem, 4.5vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pop-metric-label {
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.pop-metric-en {
+  font-size: 0.625rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+}
+
+/* ── 区块标题 ─────────────────────────────────────────── */
+.pop-block {
+  margin-top: clamp(3.5rem, 9vw, 6rem);
+}
+
+.pop-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.pop-h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 5px solid var(--pop-ink);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+/* 蓝当小字色在纸底上只有 4.3:1，改成蓝底白字的小标签（6.1:1） */
+.pop-h2-en {
+  padding: 0.15rem 0.55rem;
+  background: var(--pop-blue-deep);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.24em;
+}
+
+/* 拟声词：描边由 -webkit-text-stroke 画，paint-order 让黄填充盖在描边内侧。
+   纯装饰，所以不参与文字对比度 —— 加 aria-hidden。 */
+.pop-ono {
+  color: var(--pop-yellow);
+  font-size: 1.75rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--pop-ink);
+  transform: rotate(-7deg);
+}
+
+/* ── 经历分镜 ─────────────────────────────────────────── */
+.pop-panels {
+  display: grid;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .pop-panels {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* 每三格插一个整幅大格 —— 分镜的节奏不该是均匀的 */
+  .pop-panels > li:nth-child(3n + 1) {
+    grid-column: span 2;
+  }
+}
+
+.pop-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  border: var(--pop-edge) solid var(--pop-ink);
+  background: #fff;
+  box-shadow: var(--pop-pop);
+}
+
+.pop-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pop-panel-no {
+  padding: 0.2rem 0.55rem;
+  border: 2px solid var(--pop-ink);
+  background: var(--pop-yellow);
+  font-size: 0.6875rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.pop-panel-cat {
+  padding: 0.2rem 0.55rem;
+  border: 2px solid var(--pop-ink);
+  background: var(--pop-red);
+  font-size: 0.6875rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.pop-panel-role {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.pop-panel-org {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--pop-dim);
+}
+
+/* 台词：每格一句气泡话，收紧内边距避免整页都是大气泡 */
+.pop-panel .pop-bubble {
+  max-width: none;
+  margin-top: 0.35rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.75;
+  box-shadow: var(--pop-pop-soft);
+}
+
+.pop-panel .pop-bubble::after {
+  left: 1.9rem;
+}
+
+.pop-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pop-tags li {
+  padding: 0.2rem 0.55rem;
+  border: 2px solid var(--pop-ink);
+  background: var(--pop-paper);
+  font-size: 0.6875rem;
+  font-weight: 800;
+}
+
+.pop-duties {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pop-duties li {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--pop-dim);
+}
+
+.pop-duties li::before {
+  content: '';
+  position: absolute;
+  top: 0.5em;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--pop-red);
+  transform: rotate(45deg);
+}
+
+/* ── 章节分镜 ─────────────────────────────────────────── */
+.pop-chapters {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 860px) {
+  .pop-chapters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pop-chapters > li:nth-child(3n + 1) {
+    grid-column: span 2;
+  }
+}
+
+.pop-chapter {
+  position: relative;
+  padding: 1.4rem 1.5rem;
+  border: var(--pop-edge) solid var(--pop-ink);
+  background: #fff;
+  box-shadow: var(--pop-pop-soft);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.pop-chapter:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: var(--pop-pop);
+}
+
+/* 章节序号放大到 24px 粗体 —— 这个字号下亮蓝只需 3:1，实测 4.3:1 */
+.pop-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.pop-chapter-index {
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--pop-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.pop-chapter-title {
+  font-size: 1.125rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.pop-chapter-en {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: var(--pop-dim);
+}
+
+.pop-chapter-period {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--pop-dim);
+}
+
+.pop-chapter-lead {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--pop-dim);
+}
+
+.pop-para {
+  margin-bottom: 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: var(--pop-dim);
+}
+
+.pop-para:last-child {
+  margin-bottom: 0;
+}
+
+/* ── 荣誉 / 能力 ──────────────────────────────────────── */
+.pop-split {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 880px) {
+  .pop-split {
+    grid-template-columns: 1fr 1.1fr;
+  }
+}
+
+.pop-card {
+  padding: 1.5rem;
+  border: var(--pop-edge) solid var(--pop-ink);
+  box-shadow: var(--pop-pop);
+}
+
+/* 黄面能托住半透明灰字（7.2:1）；红面托不住，所以红面上的文字一律实心墨色 */
+.pop-card-yellow {
+  background: var(--pop-yellow);
+}
+
+.pop-card-red {
+  background: var(--pop-red);
+}
+
+.pop-card-title {
+  width: fit-content;
+  margin-bottom: 1.15rem;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--pop-ink);
+  background: var(--pop-paper);
+  font-size: 1.0625rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.pop-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pop-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.pop-list-level {
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  border: 2px solid var(--pop-ink);
+  background: var(--pop-paper);
+  font-size: 0.6875rem;
+  font-weight: 900;
+}
+
+.pop-skill + .pop-skill {
+  margin-top: 1.1rem;
+}
+
+.pop-skill-title {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+/* ── 页脚 ─────────────────────────────────────────────── */
+.pop-footer {
+  margin-top: clamp(3rem, 8vw, 5rem);
+  padding-top: 1.5rem;
+  border-top: 5px solid var(--pop-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--pop-dim);
+}
+
+.pop-footer-en {
+  margin-top: 0.35rem;
+  font-size: 0.625rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+}
+
+/* ── 展开面板：做成漫画里的"继续"按钮 ────────────────── */
+.pop-root .expand-trigger {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--pop-ink);
+  border-radius: 999px;
+  background: var(--pop-yellow);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: 3px 3px 0 var(--pop-ink);
+  opacity: 1;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.pop-root .expand-trigger:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--pop-ink);
+}
+
+@media (max-width: 640px) {
+  .pop-name {
+    text-shadow:
+      2px 2px 0 var(--pop-paper),
+      4px 4px 0 var(--pop-red);
+  }
+
+  .pop-ono {
+    font-size: 1.35rem;
+    -webkit-text-stroke-width: 2px;
+  }
+
+  .pop-metric,
+  .pop-panel,
+  .pop-chapter,
+  .pop-card {
+    box-shadow: var(--pop-pop-soft);
+  }
+
+  .pop-metric:hover,
+  .pop-chapter:hover {
+    transform: none;
+  }
+}
