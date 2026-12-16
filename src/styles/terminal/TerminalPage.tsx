@@ -8,7 +8,7 @@ import type { Line } from './commands'
 import { BOOT_LINES, completeInput, runCommand, text } from './commands'
 import './terminal.css'
 
-const PROMPT = 'pengq@usts'
+const PROMPT = 'chenxuan@usts'
 const PROMPT_PATH = ':~$'
 
 const QUICK_COMMANDS = ['help', 'whoami', 'ls', 'cat 04-AI教育.md', 'projects', 'skills']

@@ -78,8 +78,8 @@ export interface InterestItem {
 /* ──────────────────────────────────────────────────────────── */
 
 export const identity: Identity = {
-  name: '彭启轩',
-  nameEn: 'PENG QIXUAN',
+  name: '辰轩',
+  nameEn: 'CHENXUAN',
   hometown: '四川 · 广安',
   school: '西南科技大学',
   schoolEn: 'Southwest University of Science and Technology',

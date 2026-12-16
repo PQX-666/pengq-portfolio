@@ -45,7 +45,7 @@ export default function BentoPage() {
           <BentoCard area="me" className="bento-card-me">
             <div className="bento-me-top">
               <div className="bento-avatar" aria-hidden="true">
-                彭
+                辰
               </div>
               <div>
                 <div className="bento-name-row">

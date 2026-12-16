@@ -344,7 +344,7 @@ export function completeInput(input: string): string | null {
 }
 
 export const BOOT_LINES: Line[] = [
-  text('pengq-portfolio  ·  shell v1.0', 'dim'),
+  text('chenxuan  ·  shell v1.0', 'dim'),
   text('正在挂载 ~/chapters …  完成', 'dim'),
   text('输入 help 查看全部命令。', 'accent'),
   blank(),

@@ -115,13 +115,13 @@ export function MiniTerminal() {
   return (
     <div className="mini-terminal">
       <span className="mini-terminal-line">
-        <span className="mini-prompt">pengq@usts</span>
+        <span className="mini-prompt">chenxuan@usts</span>
         <span className="mini-path">:~$</span>
         <span className="mini-typed">{text}</span>
         <span className="mini-caret" aria-hidden="true" />
       </span>
       <span className="mini-terminal-out">
-        {step === 0 && '彭启轩 · 软件工程 · 西南科技大学'}
+        {step === 0 && '辰轩 · 软件工程 · 西南科技大学'}
         {step === 1 && '01-关于我.md  04-AI教育.md  07-推动者.md  …'}
         {step === 2 && '用 AI 把低效率学习交给机器，把时间还给创造。'}
         {step === 3 && 'reply from future: 还在路上，继续走。'}
