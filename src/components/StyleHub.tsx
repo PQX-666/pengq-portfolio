@@ -155,7 +155,16 @@ export function StyleHub() {
           {identity.motto}
         </p>
 
-        <ul className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/10 pt-8 lg:grid-cols-4">
+        <nav aria-label="我的作品" className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 text-sm">
+          <a className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-black hover:bg-cyan-100" href="https://pqx-666.github.io/">
+            浏览全部作品 <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+          <a className="text-white/80 hover:text-cyan-200" href="https://pqx-666.github.io/computer-knowledge-atlas/">知途 · 计算机学习地图 ↗</a>
+          <a className="text-white/80 hover:text-cyan-200" href="https://pqx-666.github.io/root-word-weave/">词根织网 ↗</a>
+          <a className="text-white/80 hover:text-cyan-200" href="https://github.com/PQX-666">GitHub ↗</a>
+        </nav>
+
+        <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/10 pt-8 lg:grid-cols-4">
           {metrics.map((metric) => (
             <li key={metric.id} className="flex flex-col gap-1.5">
               <span className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-none font-semibold tracking-tight">
