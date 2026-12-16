@@ -23,7 +23,8 @@ function spaFallback(): Plugin {
 }
 
 export default defineConfig({
-  base: '/pengq-portfolio/',
+  // Pages uses a project subpath. Vercel serves the same portfolio at its root.
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/pengq-portfolio/' : '/',
   plugins: [react(), tailwindcss(), spaFallback()],
   // three.js 不需要手动分包：只有 /deepspace 动态导入它，
   // Rollup 会自动把它切进该路由的 chunk，首屏不会下载。
